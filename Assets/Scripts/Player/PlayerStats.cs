@@ -99,21 +99,25 @@ private void Update()
 
     // Restore energy by a percentage of the full bar
     public void RestoreEnergy(float amount)
-    {
-        if (amount <= 0f)
-            return;
+{
+    if (amount <= 0f || gameOverTriggered)
+        return;
 
-        changeWidthByPercentOfFull(EnergyBar, amount);
-    }
+    changeWidthByPercentOfFull(EnergyBar, amount);
 
-    // Restore wakefulness by a percentage of the full bar
-    public void RestoreWakefulness(float amount)
-    {
-        if (amount <= 0f)
-            return;
+    Debug.Log($"Restored {amount}% energy.");
+}
 
-        changeWidthByPercentOfFull(WakefulnessBar, amount);
-    }
+// Restore wakefulness by a percentage of the full bar
+public void RestoreWakefulness(float amount)
+{
+    if (amount <= 0f || gameOverTriggered)
+        return;
+
+    changeWidthByPercentOfFull(WakefulnessBar, amount);
+
+    Debug.Log($"Restored {amount}% wakefulness.");
+}
 
     private void setSize(GameObject bar, float width, float height)
     {

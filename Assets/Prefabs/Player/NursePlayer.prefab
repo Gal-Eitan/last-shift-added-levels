@@ -185,6 +185,7 @@ GameObject:
   - component: {fileID: 2674324362213004192}
   - component: {fileID: 3415873971939962142}
   - component: {fileID: 5473445560383370097}
+  - component: {fileID: 1449583407591001130}
   m_Layer: 0
   m_Name: NursePlayer
   m_TagString: Player
@@ -347,7 +348,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -377,6 +378,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   item_name_view: {fileID: 0}
   HoldItemPoint: {fileID: 5844914389610424393}
+  dropDistance: 0.5
 --- !u!114 &2674324362213004192
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -402,6 +404,9 @@ MonoBehaviour:
   energyDrainRate: 1
   wakeFulnessDrainRate: 1
   moveAction: {fileID: 0}
+  onGameOver:
+    m_PersistentCalls:
+      m_Calls: []
   full_bar_width: 160
 --- !u!114 &3415873971939962142
 MonoBehaviour:
@@ -471,3 +476,16 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.5, y: 0.6}
   m_EdgeRadius: 0
+--- !u!114 &1449583407591001130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8135590314188161648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1065c64294929848af1fb9f81356a7d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MedicalContainerInteractor
+  containerUI: {fileID: 0}
