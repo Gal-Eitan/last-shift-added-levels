@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class VendingMachine : MonoBehaviour
@@ -36,11 +35,17 @@ public class VendingMachine : MonoBehaviour
             case StatType.Energy:
                 playerStats.RestoreEnergy(restoreAmount);
                 Debug.Log($"Restoring {restoreAmount}% energy.");
+
+                // Notify the tutorial.
+                TutorialEvents.RaiseFoodConsumed();
                 break;
 
             case StatType.Wakefulness:
                 playerStats.RestoreWakefulness(restoreAmount);
                 Debug.Log($"Restoring {restoreAmount}% wakefulness.");
+
+                // Notify the tutorial.
+                TutorialEvents.RaiseDrinkConsumed();
                 break;
         }
     }

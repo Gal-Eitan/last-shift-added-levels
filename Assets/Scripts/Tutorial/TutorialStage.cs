@@ -4,7 +4,10 @@ public enum TutorialStage
     FirstRequest,
     GrabItem,
     DeliverItem,
+    HungerExplanation,
     Hunger,
+    WakefulnessExplanation,
     Wakefulness,
+    FinalExplanation,
     Completed
 }

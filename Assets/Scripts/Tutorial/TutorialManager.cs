@@ -17,16 +17,23 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private GameObject foodArrow;
     [SerializeField] private GameObject drinkArrow;
 
+    [Header("Tutorial Patients")]
+    [SerializeField] private BasePatient[] allPatients;
+    [SerializeField] private BasePatient firstTutorialPatient;
+
     public TutorialStage CurrentStage { get; private set; }
 
     private void Start()
     {
+        DisableAllPatientRequests();
         SetStage(TutorialStage.Introduction);
     }
 
     private void SetStage(TutorialStage stage)
     {
         CurrentStage = stage;
+
+        Debug.Log($"Tutorial stage: {stage}");
 
         UpdateArrows(stage);
 
@@ -36,98 +43,249 @@ public class TutorialManager : MonoBehaviour
                 tutorialUI.ShowMessage(
                     "Welcome to Last Shift!",
                     "Respond to patient requests while managing " +
-                    "your hunger and wakefulness.",
+                    "your hunger and wakefulness. Move with WASD.",
                     true
                 );
                 break;
 
             case TutorialStage.FirstRequest:
-                tutorialUI.ShowMessage(
-                    "First request",
-                    "Check what the patient needs."
-                );
-
-                onFirstRequest?.Invoke();
+                StartFirstRequest();
                 break;
 
             case TutorialStage.GrabItem:
                 tutorialUI.ShowMessage(
                     "Find the item",
-                    "Pick up the requested item from a supply station."
+                    $"Pick up {firstTutorialPatient.CurrentRequest.itemName} " +
+                    "from one of the supply stations."
                 );
                 break;
 
             case TutorialStage.DeliverItem:
                 tutorialUI.ShowMessage(
                     "Deliver the item",
-                    "Return to the patient with the requested item."
+                    $"Return to the patient with " +
+                    $"{firstTutorialPatient.CurrentRequest.itemName}."
+                );
+                break;
+
+            case TutorialStage.HungerExplanation:
+                tutorialUI.ShowMessage(
+                    "Hunger",
+                    "Working makes you hungry. Use food vending " +
+                    "machines to replenish your hunger meter.",
+                    true
                 );
                 break;
 
             case TutorialStage.Hunger:
                 tutorialUI.ShowMessage(
-                    "Hunger",
-                    "Use the food vending machine."
+                    "Get some food",
+                    "Go to the food vending machine and eat something."
                 );
 
                 onHungerStage?.Invoke();
                 break;
 
-            case TutorialStage.Wakefulness:
+            case TutorialStage.WakefulnessExplanation:
                 tutorialUI.ShowMessage(
                     "Wakefulness",
-                    "Use the drinks vending machine."
+                    "You will become tired during your shift. " +
+                    "Use drinks vending machines to stay awake.",
+                    true
+                );
+                break;
+
+            case TutorialStage.Wakefulness:
+                tutorialUI.ShowMessage(
+                    "Get a drink",
+                    "Go to the drinks vending machine and drink something."
                 );
 
                 onWakefulnessStage?.Invoke();
                 break;
 
+            case TutorialStage.FinalExplanation:
+                tutorialUI.ShowMessage(
+                    "Your shift begins!",
+                    "Keep your patients satisfied while managing " +
+                    "your hunger and wakefulness until the shift ends.",
+                    true
+                );
+                break;
+
             case TutorialStage.Completed:
                 tutorialUI.Hide();
+
+                EnableAllPatientRequests();
+
                 onTutorialCompleted?.Invoke();
+
+                Debug.Log("Tutorial completed!");
                 break;
         }
     }
 
-    public void OnIntroductionFinished()
+    // Tutorial request generation.
+
+    private void StartFirstRequest()
     {
-        if (CurrentStage == TutorialStage.Introduction)
-            SetStage(TutorialStage.FirstRequest);
+        if (firstTutorialPatient == null)
+        {
+            Debug.LogError("First tutorial patient is not assigned!");
+
+            tutorialUI.ShowMessage(
+                "Request error",
+                "No tutorial patient is assigned.",
+                true
+            );
+
+            return;
+        }
+
+        if (!firstTutorialPatient.HasActiveRequest)
+        {
+            firstTutorialPatient.GenerateTutorialRequest();
+        }
+
+        if (!HasValidTutorialRequest())
+        {
+            Debug.LogError("Failed to generate tutorial request!");
+
+            tutorialUI.ShowMessage(
+                "Request error",
+                "The patient could not generate a request.",
+                true
+            );
+
+            return;
+        }
+
+        Debug.Log(
+            $"Tutorial patient requests: " +
+            $"{firstTutorialPatient.CurrentRequest.itemName}"
+        );
+
+        tutorialUI.ShowMessage(
+            "First request",
+            $"The patient needs " +
+            $"{firstTutorialPatient.CurrentRequest.itemName}. " +
+            "Press Continue to find the item.",
+            true
+        );
+
+        onFirstRequest?.Invoke();
     }
 
-    public void OnRequestInspected()
+    private bool HasValidTutorialRequest()
     {
-        if (CurrentStage == TutorialStage.FirstRequest)
-            SetStage(TutorialStage.GrabItem);
+        return firstTutorialPatient != null &&
+               firstTutorialPatient.HasActiveRequest &&
+               firstTutorialPatient.CurrentRequest != null;
     }
 
-    public void OnCorrectItemPickedUp()
+    // Continue button handler.
+
+    public void OnContinuePressed()
     {
-        if (CurrentStage == TutorialStage.GrabItem)
-            SetStage(TutorialStage.DeliverItem);
+        Debug.Log($"Continue pressed at: {CurrentStage}");
+
+        switch (CurrentStage)
+        {
+            case TutorialStage.Introduction:
+                SetStage(TutorialStage.FirstRequest);
+                break;
+
+            case TutorialStage.FirstRequest:
+                if (!HasValidTutorialRequest())
+                {
+                    StartFirstRequest();
+                    return;
+                }
+
+                SetStage(TutorialStage.GrabItem);
+                break;
+
+            case TutorialStage.HungerExplanation:
+                SetStage(TutorialStage.Hunger);
+                break;
+
+            case TutorialStage.WakefulnessExplanation:
+                SetStage(TutorialStage.Wakefulness);
+                break;
+
+            case TutorialStage.FinalExplanation:
+                SetStage(TutorialStage.Completed);
+                break;
+        }
+    }
+
+    // Tutorial objective handlers.
+
+    public void OnItemPickedUp(ItemData item)
+    {
+        Debug.Log($"Item picked up: {item?.itemName}");
+
+        if (CurrentStage != TutorialStage.GrabItem)
+            return;
+
+        if (!HasValidTutorialRequest())
+        {
+            Debug.LogWarning("No active tutorial request!");
+            return;
+        }
+
+        if (item == null)
+        {
+            Debug.LogWarning("Picked up ItemData is null!");
+            return;
+        }
+
+        if (item != firstTutorialPatient.CurrentRequest)
+        {
+            Debug.Log(
+                $"Incorrect item: {item.itemName}. " +
+                $"Expected: {firstTutorialPatient.CurrentRequest.itemName}"
+            );
+
+            return;
+        }
+
+        Debug.Log("Correct tutorial item picked up!");
+
+        SetStage(TutorialStage.DeliverItem);
     }
 
     public void OnRequestFulfilled()
     {
-        if (CurrentStage == TutorialStage.DeliverItem)
-            SetStage(TutorialStage.Hunger);
+        Debug.Log($"Request fulfilled event received at: {CurrentStage}");
+
+        if (CurrentStage != TutorialStage.DeliverItem)
+            return;
+
+        SetStage(TutorialStage.HungerExplanation);
     }
 
     public void OnFoodConsumed()
     {
         if (CurrentStage == TutorialStage.Hunger)
-            SetStage(TutorialStage.Wakefulness);
+        {
+            SetStage(TutorialStage.WakefulnessExplanation);
+        }
     }
 
     public void OnDrinkConsumed()
     {
         if (CurrentStage == TutorialStage.Wakefulness)
-            SetStage(TutorialStage.Completed);
+        {
+            SetStage(TutorialStage.FinalExplanation);
+        }
     }
+
+    // Event subscriptions.
+
     private void OnEnable()
     {
-        TutorialEvents.RequestInspected += OnRequestInspected;
-        TutorialEvents.CorrectItemPickedUp += OnCorrectItemPickedUp;
+        TutorialEvents.ItemPickedUp += OnItemPickedUp;
         TutorialEvents.RequestFulfilled += OnRequestFulfilled;
         TutorialEvents.FoodConsumed += OnFoodConsumed;
         TutorialEvents.DrinkConsumed += OnDrinkConsumed;
@@ -135,22 +293,32 @@ public class TutorialManager : MonoBehaviour
 
     private void OnDisable()
     {
-        TutorialEvents.RequestInspected -= OnRequestInspected;
-        TutorialEvents.CorrectItemPickedUp -= OnCorrectItemPickedUp;
+        TutorialEvents.ItemPickedUp -= OnItemPickedUp;
         TutorialEvents.RequestFulfilled -= OnRequestFulfilled;
         TutorialEvents.FoodConsumed -= OnFoodConsumed;
         TutorialEvents.DrinkConsumed -= OnDrinkConsumed;
     }
 
+    // Tutorial arrows.
+
+    private void SetArrowActive(GameObject arrow, bool active)
+    {
+        if (arrow != null)
+            arrow.SetActive(active);
+    }
+
     private void HideAllArrows()
     {
-        patientArrow.SetActive(false);
-        foodArrow.SetActive(false);
-        drinkArrow.SetActive(false);
+        SetArrowActive(patientArrow, false);
+        SetArrowActive(foodArrow, false);
+        SetArrowActive(drinkArrow, false);
 
-        foreach (GameObject arrow in itemSpawnerArrows)
+        if (itemSpawnerArrows != null)
         {
-            arrow.SetActive(false);
+            foreach (GameObject arrow in itemSpawnerArrows)
+            {
+                SetArrowActive(arrow, false);
+            }
         }
     }
 
@@ -162,23 +330,62 @@ public class TutorialManager : MonoBehaviour
         {
             case TutorialStage.FirstRequest:
             case TutorialStage.DeliverItem:
-                patientArrow.SetActive(true);
+                SetArrowActive(patientArrow, true);
                 break;
 
             case TutorialStage.GrabItem:
-                foreach (GameObject arrow in itemSpawnerArrows)
+                if (itemSpawnerArrows != null)
                 {
-                    arrow.SetActive(true);
+                    foreach (GameObject arrow in itemSpawnerArrows)
+                    {
+                        SetArrowActive(arrow, true);
+                    }
                 }
                 break;
 
             case TutorialStage.Hunger:
-                foodArrow.SetActive(true);
+                SetArrowActive(foodArrow, true);
                 break;
 
             case TutorialStage.Wakefulness:
-                drinkArrow.SetActive(true);
+                SetArrowActive(drinkArrow, true);
                 break;
+        }
+    }
+
+    // Patient request control.
+
+    private void DisableAllPatientRequests()
+    {
+        if (allPatients != null)
+        {
+            foreach (BasePatient patient in allPatients)
+            {
+                if (patient != null)
+                    patient.DisableAutomaticRequests();
+            }
+        }
+
+        if (firstTutorialPatient != null)
+        {
+            firstTutorialPatient.DisableAutomaticRequests();
+        }
+    }
+
+    private void EnableAllPatientRequests()
+    {
+        if (allPatients != null)
+        {
+            foreach (BasePatient patient in allPatients)
+            {
+                if (patient != null)
+                    patient.EnableAutomaticRequests();
+            }
+        }
+
+        if (firstTutorialPatient != null)
+        {
+            firstTutorialPatient.EnableAutomaticRequests();
         }
     }
 }

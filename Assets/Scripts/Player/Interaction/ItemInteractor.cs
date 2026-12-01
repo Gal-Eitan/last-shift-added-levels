@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 
@@ -67,35 +66,86 @@ public class ItemInteractor : MonoBehaviour
 
     public void holdItem()
     {
-        if (itemHeld != null)
+        if (other_collider == null)
             return;
 
-        if (other_collider == null || HoldItemPoint == null)
-            return;
+        TryHoldItem(other_collider.gameObject);
+    }
 
-        ItemHolder item = other_collider.GetComponent<ItemHolder>();
+    public bool TryHoldItem(GameObject item)
+    {
+        if (itemHeld != null ||
+            item == null ||
+            HoldItemPoint == null)
+        {
+            return false;
+        }
 
-        if (item == null)
-            return;
+        ItemHolder holder = item.GetComponent<ItemHolder>();
 
-        itemHeld = item.gameObject;
+        if (holder == null)
+        {
+            Debug.LogWarning("Item is missing ItemHolder!");
+            return false;
+        }
 
-        // Attach item to the player
+        // Attach the item to the player.
+        itemHeld = item;
+
         itemHeld.transform.SetParent(HoldItemPoint, false);
         itemHeld.transform.localPosition = Vector3.zero;
         itemHeld.transform.localRotation = Quaternion.identity;
 
-        // Disable collider while carried
-        Collider2D itemCollider = itemHeld.GetComponent<Collider2D>();
+        // Disable collision while carrying the item.
+        Collider2D itemCollider =
+            itemHeld.GetComponent<Collider2D>();
 
         if (itemCollider != null)
             itemCollider.enabled = false;
 
-        // Update UI
+        // Update the UI.
         if (item_name_view != null)
-            item_name_view.SetText(item.getName());
+            item_name_view.SetText(holder.getName());
 
         other_collider = null;
+
+        Debug.Log($"Nurse is now holding {holder.getName()}");
+
+        // Notify the tutorial system.
+        NotifyItemPickedUp(itemHeld);
+
+        return true;
+    }
+
+    private void NotifyItemPickedUp(GameObject item)
+    {
+        WorldItem worldItem = item.GetComponent<WorldItem>();
+
+        if (worldItem == null)
+        {
+            Debug.LogWarning(
+                $"{item.name} is missing WorldItem!",
+                item
+            );
+
+            return;
+        }
+
+        ItemData itemData = worldItem.GetItemData();
+
+        if (itemData == null)
+        {
+            Debug.LogWarning(
+                $"WorldItem on {item.name} has no ItemData!",
+                worldItem
+            );
+
+            return;
+        }
+
+        Debug.Log($"Raising pickup event: {itemData.itemName}");
+
+        TutorialEvents.RaiseItemPickedUp(itemData);
     }
 
     public void DropItem()
@@ -105,17 +155,17 @@ public class ItemInteractor : MonoBehaviour
 
         GameObject droppedItem = itemHeld;
 
-        // Detach from player
+        // Detach from the player.
         droppedItem.transform.SetParent(null, true);
 
-        // Drop near the player
+        // Drop near the player.
         Vector3 dropPosition =
             HoldItemPoint.position +
             HoldItemPoint.right * dropDistance;
 
         droppedItem.transform.position = dropPosition;
 
-        // Restore collider
+        // Restore collision.
         Collider2D itemCollider =
             droppedItem.GetComponent<Collider2D>();
 
@@ -124,7 +174,7 @@ public class ItemInteractor : MonoBehaviour
 
         itemHeld = null;
 
-        // Clear UI
+        // Clear the UI.
         if (item_name_view != null)
             item_name_view.SetText("");
 
@@ -148,43 +198,5 @@ public class ItemInteractor : MonoBehaviour
             item_name_view.SetText("");
 
         Debug.Log("Delivered item removed from player.");
-    }
-    public bool TryHoldItem(GameObject item)
-    {
-        if (itemHeld != null ||
-            item == null ||
-            HoldItemPoint == null)
-        {
-            return false;
-        }
-
-        ItemHolder holder = item.GetComponent<ItemHolder>();
-
-        if (holder == null)
-        {
-            Debug.LogWarning("Item is missing ItemHolder!");
-            return false;
-        }
-
-        itemHeld = item;
-
-        itemHeld.transform.SetParent(HoldItemPoint, false);
-        itemHeld.transform.localPosition = Vector3.zero;
-        itemHeld.transform.localRotation = Quaternion.identity;
-
-        Collider2D itemCollider =
-            itemHeld.GetComponent<Collider2D>();
-
-        if (itemCollider != null)
-            itemCollider.enabled = false;
-
-        if (item_name_view != null)
-            item_name_view.SetText(holder.getName());
-
-        other_collider = null;
-
-        Debug.Log($"Nurse is now holding {holder.getName()}");
-
-        return true;
     }
 }

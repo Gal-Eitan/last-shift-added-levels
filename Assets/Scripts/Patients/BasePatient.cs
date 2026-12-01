@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -13,6 +12,11 @@ public class BasePatient : MonoBehaviour
     [SerializeField]
     private List<WeightedItem<ItemData>> requestableItems = new();
 
+    [SerializeField] private bool automaticRequestsEnabled = true;
+
+    [Header("Tutorial")]
+    [SerializeField] private ItemData tutorialRequestItem;
+
     [Header("Request Timer")]
     [SerializeField, Min(0.1f)]
     private float minRequestInterval = 5f;
@@ -24,15 +28,14 @@ public class BasePatient : MonoBehaviour
     public UnityEvent onRequestCreated;
     public UnityEvent onRequestFulfilled;
 
-
-
-
     [Header("UI")]
     [SerializeField] private ItemBubble itemBubble;
 
     public ItemData CurrentRequest { get; private set; }
 
     public bool HasActiveRequest => CurrentRequest != null;
+
+    public bool AutomaticRequestsEnabled => automaticRequestsEnabled;
 
     private float requestTimer;
 
@@ -46,19 +49,24 @@ public class BasePatient : MonoBehaviour
         Debug.Log($"BasePatient enabled: {gameObject.name}");
     }
 
-
     private void Start()
     {
         if (LiveOpsConfigManager.Instance != null)
         {
-            LiveOpsConfigManager.Instance.OnConfigLoaded += UpdateRequestsWeightsMultipiers;
+            LiveOpsConfigManager.Instance.OnConfigLoaded +=
+                UpdateRequestsWeightsMultipiers;
 
             if (LiveOpsConfigManager.Instance.CurrentConfig != null)
-                UpdateRequestsWeightsMultipiers(LiveOpsConfigManager.Instance.CurrentConfig);
+            {
+                UpdateRequestsWeightsMultipiers(
+                    LiveOpsConfigManager.Instance.CurrentConfig
+                );
+            }
         }
+
         Debug.Log($"BasePatient Start: {gameObject.name}");
 
-        if (itemBubble != null)
+        if (itemBubble != null && !HasActiveRequest)
         {
             itemBubble.HideBubble();
         }
@@ -69,15 +77,25 @@ public class BasePatient : MonoBehaviour
     private void OnDestroy()
     {
         if (LiveOpsConfigManager.Instance != null)
-            LiveOpsConfigManager.Instance.OnConfigLoaded -= UpdateRequestsWeightsMultipiers;
+        {
+            LiveOpsConfigManager.Instance.OnConfigLoaded -=
+                UpdateRequestsWeightsMultipiers;
+        }
     }
+
     private void Update()
     {
+        // Prevent automatic and keyboard-triggered requests
+        // while the tutorial controls this patient.
+        if (!automaticRequestsEnabled)
+            return;
+
         if (Keyboard.current != null &&
-        Keyboard.current[debugRequestKey].wasPressedThisFrame)
+            Keyboard.current[debugRequestKey].wasPressedThisFrame)
         {
             DebugGenerateRequest();
         }
+
         if (HasActiveRequest)
             return;
 
@@ -87,8 +105,12 @@ public class BasePatient : MonoBehaviour
             GenerateRequest();
     }
 
+    // Generates a random request during normal gameplay.
     private void GenerateRequest()
     {
+        if (HasActiveRequest)
+            return;
+
         if (requestableItems.Count == 0)
         {
             Debug.LogWarning(
@@ -99,22 +121,63 @@ public class BasePatient : MonoBehaviour
             return;
         }
 
-        //int index = Random.Range(0, requestableItems.Count);
+        ItemData selectedItem =
+            WeightedRandom.Choose<ItemData>(requestableItems);
 
-        //CurrentRequest = requestableItems[index].item;
-        CurrentRequest = WeightedRandom.Choose<ItemData>(requestableItems);
-
-        if (CurrentRequest == null)
+        if (selectedItem == null)
         {
             ResetRequestTimer();
             return;
         }
+
+        CreateRequest(selectedItem);
+    }
+
+    // Shared request creation logic.
+    private bool CreateRequest(ItemData item)
+    {
+        if (HasActiveRequest || item == null)
+            return false;
+
+        CurrentRequest = item;
 
         Debug.Log(
             $"{gameObject.name} requests {CurrentRequest.itemName}"
         );
 
         onRequestCreated?.Invoke();
+
+        return true;
+    }
+
+    // Generates the tutorial request assigned in the Inspector.
+    public void GenerateTutorialRequest()
+    {
+        if (tutorialRequestItem == null)
+        {
+            Debug.LogWarning(
+                $"{gameObject.name} has no tutorial request item!"
+            );
+
+            return;
+        }
+
+        GenerateSpecificRequest(tutorialRequestItem);
+    }
+
+    // Allows the tutorial to request any specific item.
+    public bool GenerateSpecificRequest(ItemData item)
+    {
+        if (HasActiveRequest)
+        {
+            Debug.LogWarning(
+                $"{gameObject.name} already has an active request!"
+            );
+
+            return false;
+        }
+
+        return CreateRequest(item);
     }
 
     public bool FulfillRequest(ItemData deliveredItem)
@@ -134,6 +197,9 @@ public class BasePatient : MonoBehaviour
         onRequestFulfilled?.Invoke();
 
         ResetRequestTimer();
+
+        // Notify the tutorial system.
+        TutorialEvents.RaiseRequestFulfilled();
 
         return true;
     }
@@ -155,35 +221,60 @@ public class BasePatient : MonoBehaviour
             maxRequestInterval
         );
     }
+
     public void DebugGenerateRequest()
     {
+        if (!automaticRequestsEnabled)
+            return;
+
         if (HasActiveRequest)
         {
             Debug.Log(
                 $"{gameObject.name} already has a request: " +
                 CurrentRequest.itemName
             );
+
             return;
         }
 
-        Debug.Log($"{gameObject.name}: Debug request triggered!");
+        Debug.Log(
+            $"{gameObject.name}: Debug request triggered!"
+        );
 
         GenerateRequest();
     }
 
     public void UpdateRequestsWeightsMultipiers(LiveConfigData data)
     {
-        Dictionary<string, float> itemRequestsMultipier = data.activeEvent.modifiers.itemsRequestsMultiplier;
+        Dictionary<string, float> itemRequestsMultipier =
+            data.activeEvent.modifiers.itemsRequestsMultiplier;
+
         foreach (WeightedItem<ItemData> weightedItem in requestableItems)
         {
             string itemName = weightedItem.item.itemName;
+
             if (itemRequestsMultipier.ContainsKey(itemName))
             {
                 float multiplyBy = itemRequestsMultipier[itemName];
+
                 weightedItem.weight *= multiplyBy;
-                Debug.Log($"{itemName} request weight multiplied by {multiplyBy}");
+
+                Debug.Log(
+                    $"{itemName} request weight multiplied by {multiplyBy}"
+                );
             }
         }
+    }
 
+    public void EnableAutomaticRequests()
+    {
+        automaticRequestsEnabled = true;
+
+        ResetRequestTimer();
+    }
+
+    public void DisableAutomaticRequests()
+    {
+        automaticRequestsEnabled = false;
     }
 }

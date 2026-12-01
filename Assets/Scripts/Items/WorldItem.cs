@@ -36,4 +36,8 @@ public class WorldItem : MonoBehaviour
     {
         return itemData != null ? itemData.itemName : "";
     }
+    public ItemData GetItemData()
+    {
+        return itemData;
+    }
 }

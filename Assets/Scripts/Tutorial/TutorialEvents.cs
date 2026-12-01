@@ -3,7 +3,7 @@ using System;
 public static class TutorialEvents
 {
     public static event Action RequestInspected;
-    public static event Action CorrectItemPickedUp;
+    public static event Action<ItemData> ItemPickedUp;
     public static event Action RequestFulfilled;
     public static event Action FoodConsumed;
     public static event Action DrinkConsumed;
@@ -13,9 +13,9 @@ public static class TutorialEvents
         RequestInspected?.Invoke();
     }
 
-    public static void RaiseCorrectItemPickedUp()
+    public static void RaiseItemPickedUp(ItemData item)
     {
-        CorrectItemPickedUp?.Invoke();
+        ItemPickedUp?.Invoke(item);
     }
 
     public static void RaiseRequestFulfilled()

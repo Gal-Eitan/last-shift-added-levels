@@ -1,8 +1,6 @@
-
 using UnityEngine;
 using UnityEngine.Events;
 using TMPro;
-using System;
 
 public class ShiftTimer : MonoBehaviour
 {
@@ -13,6 +11,8 @@ public class ShiftTimer : MonoBehaviour
     [SerializeField, Min(0.01f)]
     private float timeScale = 1f;
 
+    [SerializeField] private bool startAutomatically = true;
+
     [Header("UI")]
     [SerializeField] private TextMeshProUGUI timerText;
 
@@ -20,9 +20,12 @@ public class ShiftTimer : MonoBehaviour
     public UnityEvent onShiftEnd;
 
     private float remainingMinutes;
-    private bool isRunning = false;
+    private bool isRunning;
+    private bool isInitialized;
 
-    private void Start()
+    public bool IsRunning => isRunning;
+
+    private void Awake()
     {
         string[] parts = shiftDuration.Split(':');
 
@@ -36,8 +39,10 @@ public class ShiftTimer : MonoBehaviour
             return;
         }
 
-        remainingMinutes = hours * 60 + minutes;
-        isRunning = true;
+        remainingMinutes = hours * 60f + minutes;
+
+        isInitialized = true;
+        isRunning = startAutomatically && remainingMinutes > 0f;
 
         UpdateTimerDisplay();
     }
@@ -55,6 +60,7 @@ public class ShiftTimer : MonoBehaviour
             isRunning = false;
 
             UpdateTimerDisplay();
+
             Debug.Log("Shift ended! Invoking UnityEvent.");
             onShiftEnd?.Invoke();
             return;
@@ -63,16 +69,13 @@ public class ShiftTimer : MonoBehaviour
         UpdateTimerDisplay();
     }
 
-    private void UpdateTimerDisplay()
+    public void StartTimer()
     {
-        // Round up so the displayed minute changes
-        // only after a full in-game minute has passed.
-        int totalMinutes = Mathf.CeilToInt(remainingMinutes);
+        if (!isInitialized || remainingMinutes <= 0f)
+            return;
 
-        int hours = totalMinutes / 60;
-        int minutes = totalMinutes % 60;
-
-        timerText.text = $"{hours:00}:{minutes:00}";
+        isRunning = true;
+        Debug.Log("Shift timer started!");
     }
 
     public void PauseTimer()
@@ -82,7 +85,19 @@ public class ShiftTimer : MonoBehaviour
 
     public void ResumeTimer()
     {
-        if (remainingMinutes > 0)
-            isRunning = true;
+        StartTimer();
+    }
+
+    private void UpdateTimerDisplay()
+    {
+        if (timerText == null)
+            return;
+
+        int totalMinutes = Mathf.CeilToInt(remainingMinutes);
+
+        int hours = totalMinutes / 60;
+        int minutes = totalMinutes % 60;
+
+        timerText.text = $"{hours:00}:{minutes:00}";
     }
 }

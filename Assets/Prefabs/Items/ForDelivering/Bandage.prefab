@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7204641253699752775}
   - component: {fileID: 3182300268901158646}
+  - component: {fileID: 1016342961495028479}
   m_Layer: 0
   m_Name: Bandage
   m_TagString: Untagged
@@ -91,3 +92,17 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1016342961495028479
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2263900717713477848}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1fb9d2a73396f94aa197b162d474c3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemHolder
+  item_name: Bandage
+  itemData: {fileID: 11400000, guid: 9de22227d63b4f2448f2065646ddd1ab, type: 2}

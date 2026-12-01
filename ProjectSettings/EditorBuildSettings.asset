@@ -6,8 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/level_load_screen.unity
+    guid: df0f79851064edc489c275e6a65ce5df
+  - enabled: 1
     path: Assets/Scenes/level-0.unity
     guid: 49e14a9342dc6d140bb2be15a16f70cc
+  - enabled: 1
+    path: Assets/Scenes/level-1.unity
+    guid: 3d41893389694dc42bc3a209314ac247
+  - enabled: 1
+    path: Assets/Scenes/level-2.unity
+    guid: c44a2e524526fab48bc162e504fffb5b
   - enabled: 1
     path: Assets/Scenes/VictoryScreen.unity
     guid: fbc4563918c0c094fbdfe88e26893373
