@@ -148,18 +148,18 @@ public class LiveOpsConfigManager : MonoBehaviour
     }
 
     private void ParseItemsDictionary(string json, Dictionary<string, float> targetDict)
-{
-    targetDict.Clear();
-    Match blockMatch = Regex.Match(json, "\"itemsRequestsMultiplier\"\\s*:\\s*\\{([^}]*)\\}");
-    if (!blockMatch.Success) return;
-
-    MatchCollection entries = Regex.Matches(blockMatch.Groups[1].Value, "\"([^\"]+)\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)");
-    foreach (Match entry in entries)
     {
-        if (float.TryParse(entry.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float multiplier))
+        targetDict.Clear();
+        Match blockMatch = Regex.Match(json, "\"itemsRequestsMultiplier\"\\s*:\\s*\\{([^}]*)\\}");
+        if (!blockMatch.Success) return;
+
+        MatchCollection entries = Regex.Matches(blockMatch.Groups[1].Value, "\"([^\"]+)\"\\s*:\\s*(-?\\d+(?:\\.\\d+)?)");
+        foreach (Match entry in entries)
         {
-            targetDict[entry.Groups[1].Value] = multiplier;
+            if (float.TryParse(entry.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float multiplier))
+            {
+                targetDict[entry.Groups[1].Value] = multiplier;
+            }
         }
     }
-}
 }

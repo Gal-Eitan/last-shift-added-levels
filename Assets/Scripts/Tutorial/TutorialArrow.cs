@@ -72,12 +72,12 @@ public class TutorialArrow : MonoBehaviour
     }
 
     private void ShowAboveTarget(Vector3 position, float wave)
-{
-    transform.position =
-        position + Vector3.up * wave * amplitude;
+    {
+        transform.position =
+            position + Vector3.up * wave * amplitude;
 
-    transform.rotation = Quaternion.Euler(0f, 0f, -90f);
-}
+        transform.rotation = Quaternion.Euler(0f, 0f, -90f);
+    }
 
     private void ShowAtScreenEdge(
         Vector3 viewportPosition, float wave)

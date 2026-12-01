@@ -68,56 +68,56 @@ public class PlayerStats : MonoBehaviour
             BAR_HEIGHT);
     }
 
-    
-private void Update()
-{
-    if (gameOverTriggered)
-        return;
 
-    if (moveAction != null && moveAction.action != null)
+    private void Update()
     {
-        Vector2 movement =
-            moveAction.action.ReadValue<Vector2>();
+        if (gameOverTriggered)
+            return;
 
-        if (movement.sqrMagnitude > 0.0001f)
+        if (moveAction != null && moveAction.action != null)
         {
-            changeWidthByPercentOfFull(
-                EnergyBar,
-                -energyDrainRate * Time.deltaTime
-            );
+            Vector2 movement =
+                moveAction.action.ReadValue<Vector2>();
 
-            changeWidthByPercentOfFull(
-                WakefulnessBar,
-                -wakeFulnessDrainRate * Time.deltaTime
-            );
+            if (movement.sqrMagnitude > 0.0001f)
+            {
+                changeWidthByPercentOfFull(
+                    EnergyBar,
+                    -energyDrainRate * Time.deltaTime
+                );
+
+                changeWidthByPercentOfFull(
+                    WakefulnessBar,
+                    -wakeFulnessDrainRate * Time.deltaTime
+                );
+            }
         }
-    }
 
-    CheckGameOver();
-}
+        CheckGameOver();
+    }
 
 
     // Restore energy by a percentage of the full bar
     public void RestoreEnergy(float amount)
-{
-    if (amount <= 0f || gameOverTriggered)
-        return;
+    {
+        if (amount <= 0f || gameOverTriggered)
+            return;
 
-    changeWidthByPercentOfFull(EnergyBar, amount);
+        changeWidthByPercentOfFull(EnergyBar, amount);
 
-    Debug.Log($"Restored {amount}% energy.");
-}
+        Debug.Log($"Restored {amount}% energy.");
+    }
 
-// Restore wakefulness by a percentage of the full bar
-public void RestoreWakefulness(float amount)
-{
-    if (amount <= 0f || gameOverTriggered)
-        return;
+    // Restore wakefulness by a percentage of the full bar
+    public void RestoreWakefulness(float amount)
+    {
+        if (amount <= 0f || gameOverTriggered)
+            return;
 
-    changeWidthByPercentOfFull(WakefulnessBar, amount);
+        changeWidthByPercentOfFull(WakefulnessBar, amount);
 
-    Debug.Log($"Restored {amount}% wakefulness.");
-}
+        Debug.Log($"Restored {amount}% wakefulness.");
+    }
 
     private void setSize(GameObject bar, float width, float height)
     {
@@ -139,39 +139,39 @@ public void RestoreWakefulness(float amount)
     }
 
 
-private void CheckGameOver()
-{
-    if (gameOverTriggered)
-        return;
-
-    float energy =
-        EnergyBar.GetComponent<RectTransform>().sizeDelta.x;
-
-    float wakefulness =
-        WakefulnessBar.GetComponent<RectTransform>().sizeDelta.x;
-
-    float dismissal =
-        DistanceFromDissmisalBar.GetComponent<RectTransform>().sizeDelta.x;
-
-    // Game over if any critical stat reaches zero
-    if (energy <= 0f ||
-        wakefulness <= 0f ||
-        dismissal <= 0f)
+    private void CheckGameOver()
     {
-        TriggerGameOver();
+        if (gameOverTriggered)
+            return;
+
+        float energy =
+            EnergyBar.GetComponent<RectTransform>().sizeDelta.x;
+
+        float wakefulness =
+            WakefulnessBar.GetComponent<RectTransform>().sizeDelta.x;
+
+        float dismissal =
+            DistanceFromDissmisalBar.GetComponent<RectTransform>().sizeDelta.x;
+
+        // Game over if any critical stat reaches zero
+        if (energy <= 0f ||
+            wakefulness <= 0f ||
+            dismissal <= 0f)
+        {
+            TriggerGameOver();
+        }
     }
-}
 
-public void TriggerGameOver()
-{
-    if (gameOverTriggered)
-        return;
+    public void TriggerGameOver()
+    {
+        if (gameOverTriggered)
+            return;
 
-    gameOverTriggered = true;
+        gameOverTriggered = true;
 
-    Debug.Log("Game Over! Player stats depleted.");
+        Debug.Log("Game Over! Player stats depleted.");
 
-    onGameOver?.Invoke();
-}
+        onGameOver?.Invoke();
+    }
 
 }

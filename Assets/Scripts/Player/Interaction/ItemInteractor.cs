@@ -136,55 +136,55 @@ public class ItemInteractor : MonoBehaviour
         return itemHeld;
     }
 
-public void RemoveHeldItem()
-{
-    if (itemHeld == null)
-        return;
-
-    Destroy(itemHeld);
-    itemHeld = null;
-
-    if (item_name_view != null)
-        item_name_view.SetText("");
-
-    Debug.Log("Delivered item removed from player.");
-}
-public bool TryHoldItem(GameObject item)
-{
-    if (itemHeld != null ||
-        item == null ||
-        HoldItemPoint == null)
+    public void RemoveHeldItem()
     {
-        return false;
+        if (itemHeld == null)
+            return;
+
+        Destroy(itemHeld);
+        itemHeld = null;
+
+        if (item_name_view != null)
+            item_name_view.SetText("");
+
+        Debug.Log("Delivered item removed from player.");
     }
-
-    ItemHolder holder = item.GetComponent<ItemHolder>();
-
-    if (holder == null)
+    public bool TryHoldItem(GameObject item)
     {
-        Debug.LogWarning("Item is missing ItemHolder!");
-        return false;
+        if (itemHeld != null ||
+            item == null ||
+            HoldItemPoint == null)
+        {
+            return false;
+        }
+
+        ItemHolder holder = item.GetComponent<ItemHolder>();
+
+        if (holder == null)
+        {
+            Debug.LogWarning("Item is missing ItemHolder!");
+            return false;
+        }
+
+        itemHeld = item;
+
+        itemHeld.transform.SetParent(HoldItemPoint, false);
+        itemHeld.transform.localPosition = Vector3.zero;
+        itemHeld.transform.localRotation = Quaternion.identity;
+
+        Collider2D itemCollider =
+            itemHeld.GetComponent<Collider2D>();
+
+        if (itemCollider != null)
+            itemCollider.enabled = false;
+
+        if (item_name_view != null)
+            item_name_view.SetText(holder.getName());
+
+        other_collider = null;
+
+        Debug.Log($"Nurse is now holding {holder.getName()}");
+
+        return true;
     }
-
-    itemHeld = item;
-
-    itemHeld.transform.SetParent(HoldItemPoint, false);
-    itemHeld.transform.localPosition = Vector3.zero;
-    itemHeld.transform.localRotation = Quaternion.identity;
-
-    Collider2D itemCollider =
-        itemHeld.GetComponent<Collider2D>();
-
-    if (itemCollider != null)
-        itemCollider.enabled = false;
-
-    if (item_name_view != null)
-        item_name_view.SetText(holder.getName());
-
-    other_collider = null;
-
-    Debug.Log($"Nurse is now holding {holder.getName()}");
-
-    return true;
-}
 }

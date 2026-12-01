@@ -6,8 +6,8 @@ using UnityEngine.AdaptivePerformance;
 public class ItemHolder : MonoBehaviour
 {
     [SerializeField]
-    private string item_name ="item";
-    
+    private string item_name = "item";
+
     public GameObject holdThisItem()
     {
         gameObject.SetActive(false);

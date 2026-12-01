@@ -6,7 +6,7 @@ public class WeightedItem<T>
 {
     public T item;
     [Min(0f)] public float weight;
-    
+
 }
 
 public static class WeightedRandom

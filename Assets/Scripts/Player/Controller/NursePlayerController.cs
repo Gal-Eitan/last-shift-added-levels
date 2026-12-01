@@ -12,7 +12,7 @@ public class NursePlayerController : MonoBehaviour
     [Header("Movement & Actions")]
     public float moveSpeed = 3f;
     public bool allowVerticalMovement = true;
-    
+
     [Tooltip("Seconds the interact animation locks movement")]
     public float interactDuration = 0.6f;
     [Tooltip("Seconds into the animation when the action fires (injection moment)")]
@@ -57,18 +57,18 @@ public class NursePlayerController : MonoBehaviour
 
     void Update()
     {
-        if (lockTimer > 0f) 
-        { 
-            lockTimer -= Time.deltaTime; 
-            move = Vector2.zero; 
+        if (lockTimer > 0f)
+        {
+            lockTimer -= Time.deltaTime;
+            move = Vector2.zero;
         }
         else
         {
             move = ReadMove();
-            
+
             if (move.sqrMagnitude > 1f) move.Normalize();
-            
-           if (move.x > 0.01f)
+
+            if (move.x > 0.01f)
             {
                 sr.flipX = false;
                 UpdateHoldPoint(false);
@@ -78,7 +78,7 @@ public class NursePlayerController : MonoBehaviour
                 sr.flipX = true;
                 UpdateHoldPoint(true);
             }
-            
+
             if (InteractPressed()) StartInteract();
         }
         anim.SetFloat("Speed", move.magnitude);
@@ -95,8 +95,8 @@ public class NursePlayerController : MonoBehaviour
 
         anim.SetTrigger("Interact");
 
-    // Trigger the interaction once, at the correct
-    // point in the animation.
+        // Trigger the interaction once, at the correct
+        // point in the animation.
         CancelInvoke(nameof(FireInteract));
         Invoke(nameof(FireInteract), interactFireTime);
     }
@@ -130,14 +130,14 @@ public class NursePlayerController : MonoBehaviour
     }
 
     private void UpdateHoldPoint(bool facingLeft)
-{
-    if (holdItemPoint == null)
-        return;
+    {
+        if (holdItemPoint == null)
+            return;
 
-    Vector3 position = holdItemPoint.localPosition;
+        Vector3 position = holdItemPoint.localPosition;
 
-    position.x = Mathf.Abs(position.x) * (facingLeft ? -1f : 1f);
+        position.x = Mathf.Abs(position.x) * (facingLeft ? -1f : 1f);
 
-    holdItemPoint.localPosition = position;
-}
+        holdItemPoint.localPosition = position;
+    }
 }

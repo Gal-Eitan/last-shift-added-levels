@@ -32,5 +32,5 @@ public class MedicalItemButton : MonoBehaviour
             onSelected?.Invoke();
         });
     }
-    
+
 }

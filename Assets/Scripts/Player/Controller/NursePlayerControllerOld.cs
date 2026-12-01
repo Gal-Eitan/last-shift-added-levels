@@ -19,7 +19,7 @@ public class NursePlayerControllerOld : MonoBehaviour
     public float interactFireTime = 0.3f;
     public UnityEvent onInteract;
 
-    
+
 
     Rigidbody2D rb;
     Animator anim;

@@ -8,7 +8,7 @@ public class BasePatient : MonoBehaviour
 {
     [Header("Debug")]
     [SerializeField] private Key debugRequestKey = Key.R;
-    
+
     [Header("Patient Requests")]
     [SerializeField]
     private List<WeightedItem<ItemData>> requestableItems = new();
@@ -24,7 +24,7 @@ public class BasePatient : MonoBehaviour
     public UnityEvent onRequestCreated;
     public UnityEvent onRequestFulfilled;
 
-    
+
 
 
     [Header("UI")]
@@ -37,25 +37,25 @@ public class BasePatient : MonoBehaviour
     private float requestTimer;
 
     private void Awake()
-{
-    Debug.Log($"BasePatient Awake: {gameObject.name}");
-}
+    {
+        Debug.Log($"BasePatient Awake: {gameObject.name}");
+    }
 
-private void OnEnable()
-{
-    Debug.Log($"BasePatient enabled: {gameObject.name}");
-}
+    private void OnEnable()
+    {
+        Debug.Log($"BasePatient enabled: {gameObject.name}");
+    }
 
 
     private void Start()
     {
         if (LiveOpsConfigManager.Instance != null)
-    {
-        LiveOpsConfigManager.Instance.OnConfigLoaded += UpdateRequestsWeightsMultipiers;
-        
-        if (LiveOpsConfigManager.Instance.CurrentConfig != null)
-            UpdateRequestsWeightsMultipiers(LiveOpsConfigManager.Instance.CurrentConfig);
-    }
+        {
+            LiveOpsConfigManager.Instance.OnConfigLoaded += UpdateRequestsWeightsMultipiers;
+
+            if (LiveOpsConfigManager.Instance.CurrentConfig != null)
+                UpdateRequestsWeightsMultipiers(LiveOpsConfigManager.Instance.CurrentConfig);
+        }
         Debug.Log($"BasePatient Start: {gameObject.name}");
 
         if (itemBubble != null)
@@ -102,7 +102,7 @@ private void OnEnable()
         //int index = Random.Range(0, requestableItems.Count);
 
         //CurrentRequest = requestableItems[index].item;
-        CurrentRequest=WeightedRandom.Choose<ItemData>(requestableItems);
+        CurrentRequest = WeightedRandom.Choose<ItemData>(requestableItems);
 
         if (CurrentRequest == null)
         {
@@ -156,34 +156,34 @@ private void OnEnable()
         );
     }
     public void DebugGenerateRequest()
-{
-    if (HasActiveRequest)
     {
-        Debug.Log(
-            $"{gameObject.name} already has a request: " +
-            CurrentRequest.itemName
-        );
-        return;
+        if (HasActiveRequest)
+        {
+            Debug.Log(
+                $"{gameObject.name} already has a request: " +
+                CurrentRequest.itemName
+            );
+            return;
+        }
+
+        Debug.Log($"{gameObject.name}: Debug request triggered!");
+
+        GenerateRequest();
     }
-
-    Debug.Log($"{gameObject.name}: Debug request triggered!");
-
-    GenerateRequest();
-}
 
     public void UpdateRequestsWeightsMultipiers(LiveConfigData data)
     {
-        Dictionary<string,float> itemRequestsMultipier=data.activeEvent.modifiers.itemsRequestsMultiplier;
+        Dictionary<string, float> itemRequestsMultipier = data.activeEvent.modifiers.itemsRequestsMultiplier;
         foreach (WeightedItem<ItemData> weightedItem in requestableItems)
         {
-            string itemName=weightedItem.item.itemName;
+            string itemName = weightedItem.item.itemName;
             if (itemRequestsMultipier.ContainsKey(itemName))
             {
-                float multiplyBy=itemRequestsMultipier[itemName];
-                weightedItem.weight*=multiplyBy;
+                float multiplyBy = itemRequestsMultipier[itemName];
+                weightedItem.weight *= multiplyBy;
                 Debug.Log($"{itemName} request weight multiplied by {multiplyBy}");
             }
         }
-        
-    } 
+
+    }
 }

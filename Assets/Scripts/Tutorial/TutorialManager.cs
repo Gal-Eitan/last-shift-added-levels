@@ -125,60 +125,60 @@ public class TutorialManager : MonoBehaviour
             SetStage(TutorialStage.Completed);
     }
     private void OnEnable()
-{
-    TutorialEvents.RequestInspected += OnRequestInspected;
-    TutorialEvents.CorrectItemPickedUp += OnCorrectItemPickedUp;
-    TutorialEvents.RequestFulfilled += OnRequestFulfilled;
-    TutorialEvents.FoodConsumed += OnFoodConsumed;
-    TutorialEvents.DrinkConsumed += OnDrinkConsumed;
-}
+    {
+        TutorialEvents.RequestInspected += OnRequestInspected;
+        TutorialEvents.CorrectItemPickedUp += OnCorrectItemPickedUp;
+        TutorialEvents.RequestFulfilled += OnRequestFulfilled;
+        TutorialEvents.FoodConsumed += OnFoodConsumed;
+        TutorialEvents.DrinkConsumed += OnDrinkConsumed;
+    }
 
-private void OnDisable()
-{
-    TutorialEvents.RequestInspected -= OnRequestInspected;
-    TutorialEvents.CorrectItemPickedUp -= OnCorrectItemPickedUp;
-    TutorialEvents.RequestFulfilled -= OnRequestFulfilled;
-    TutorialEvents.FoodConsumed -= OnFoodConsumed;
-    TutorialEvents.DrinkConsumed -= OnDrinkConsumed;
-}
+    private void OnDisable()
+    {
+        TutorialEvents.RequestInspected -= OnRequestInspected;
+        TutorialEvents.CorrectItemPickedUp -= OnCorrectItemPickedUp;
+        TutorialEvents.RequestFulfilled -= OnRequestFulfilled;
+        TutorialEvents.FoodConsumed -= OnFoodConsumed;
+        TutorialEvents.DrinkConsumed -= OnDrinkConsumed;
+    }
 
     private void HideAllArrows()
-{
-    patientArrow.SetActive(false);
-    foodArrow.SetActive(false);
-    drinkArrow.SetActive(false);
-
-    foreach (GameObject arrow in itemSpawnerArrows)
     {
-        arrow.SetActive(false);
+        patientArrow.SetActive(false);
+        foodArrow.SetActive(false);
+        drinkArrow.SetActive(false);
+
+        foreach (GameObject arrow in itemSpawnerArrows)
+        {
+            arrow.SetActive(false);
+        }
     }
-}
 
-private void UpdateArrows(TutorialStage stage)
-{
-    HideAllArrows();
-
-    switch (stage)
+    private void UpdateArrows(TutorialStage stage)
     {
-        case TutorialStage.FirstRequest:
-        case TutorialStage.DeliverItem:
-            patientArrow.SetActive(true);
-            break;
+        HideAllArrows();
 
-        case TutorialStage.GrabItem:
-            foreach (GameObject arrow in itemSpawnerArrows)
-            {
-                arrow.SetActive(true);
-            }
-            break;
+        switch (stage)
+        {
+            case TutorialStage.FirstRequest:
+            case TutorialStage.DeliverItem:
+                patientArrow.SetActive(true);
+                break;
 
-        case TutorialStage.Hunger:
-            foodArrow.SetActive(true);
-            break;
+            case TutorialStage.GrabItem:
+                foreach (GameObject arrow in itemSpawnerArrows)
+                {
+                    arrow.SetActive(true);
+                }
+                break;
 
-        case TutorialStage.Wakefulness:
-            drinkArrow.SetActive(true);
-            break;
+            case TutorialStage.Hunger:
+                foodArrow.SetActive(true);
+                break;
+
+            case TutorialStage.Wakefulness:
+                drinkArrow.SetActive(true);
+                break;
+        }
     }
-}
 }
